@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тарау | Сатылай талдау</title>
+  <meta name="description" content="Тараудың ішіндегі химия тақырыптарына өту беті.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="chapter-page">
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html#home">
+        <span class="brand-mark">СКТ</span>
+        <span class="brand-copy">
+          <strong>Сатылай талдау</strong>
+          <small>органикалық химия</small>
+        </span>
+      </a>
+      <a class="nav-cta" href="classes.html">Сыныптарды ашу</a>
+    </header>
+
+    <main>
+      <section class="subpage-hero compact-subpage-hero">
+        <a class="back-link" id="backToGrade" href="classes.html">&lt; Сыныпқа қайту</a>
+        <nav class="crumbs">
+          <a href="index.html#home">Басты бет</a>
+          <span>•</span>
+          <a href="classes.html">Сыныптар</a>
+          <span>•</span>
+          <a id="crumbGradeLink" href="classes.html">Сынып</a>
+          <span>•</span>
+          <span id="crumbChapterCurrent">Тарау</span>
+        </nav>
+        <div class="subpage-head compact-subpage-head">
+          <div>
+            <span class="eyebrow" id="pageGradeChip">Сынып</span>
+            <h1 id="pageChapterTitle">Тарау атауы</h1>
+          </div>
+        </div>
+      </section>
+
+      <section class="route-section route-section-compact">
+        <div class="route-section-head route-section-head-compact">
+          <div>
+            <span class="eyebrow">Тақырыптар</span>
+            <h2>Тізім</h2>
+          </div>
+        </div>
+        <div class="route-grid topic-route-grid route-list-grid" id="topicGrid"></div>
+        <div class="route-empty glass-card" id="chapterFallback" hidden>
+          <h3>Дерек табылмады</h3>
+          <p>Бұл тарауға қатысты тақырыптар табылмады.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Сатылай талдау платформасы</p>
+      <p class="author-sign">Авторы: Айтмұратқызы Жайна</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="chapter-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+﻿<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тақырып | Сатылай талдау</title>
+  <meta name="description" content="Тақырыптық конспект, кітапқа сай тапсырмалар, 5 күрделі есеп және 10 балдық интерактив тексеру беті.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="topic-page">
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html#home">
+        <span class="brand-mark">СКТ</span>
+        <span class="brand-copy">
+          <strong>Сатылай талдау</strong>
+          <small>органикалық химия</small>
+        </span>
+      </a>
+      <a class="nav-cta" href="classes.html">Сыныптарды ашу</a>
+    </header>
+
+    <main>
+      <section class="subpage-hero">
+        <a class="back-link" id="backToChapter" href="classes.html">&lt; Тарауға қайту</a>
+        <nav class="crumbs">
+          <a href="index.html#home">Басты бет</a>
+          <span>•</span>
+          <a href="classes.html">Сыныптар</a>
+          <span>•</span>
+          <a id="crumbTopicGradeLink" href="classes.html">Сынып</a>
+          <span>•</span>
+          <a id="crumbTopicChapterLink" href="classes.html">Тарау</a>
+          <span>•</span>
+          <span id="crumbTopicCurrent">Тақырып</span>
+        </nav>
+        <div class="subpage-head topic-head">
+          <div>
+            <span class="eyebrow" id="pageTopicGradeChip">Сынып</span>
+            <h1 id="pageTopicTitle">Тақырып атауы</h1>
+            <p id="pageTopicSummary" class="topic-summary-lead">Тақырыптың қысқаша мазмұны осы жерде көрінеді.</p>
+          </div>
+          <div class="subpage-stat">
+            <span>Тақырып жұмысы</span>
+            <strong>1 бет</strong>
+            <p id="topicMetaText">5 тексерілетін саты, 5 күрделі есеп, жалпы 10 балл.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="topic-content-section">
+        <div class="topic-main-grid">
+          <article class="topic-panel topic-panel-wide">
+            <h2>Тақырыптық конспект</h2>
+            <p class="conspect-lead" id="conspectLead"></p>
+            <div class="conspect-grid" id="conspectGrid"></div>
+          </article>
+          <article class="topic-panel">
+            <h2>Бағалау логикасы</h2>
+            <p class="section-note" id="assessmentIntro"></p>
+            <ul class="criteria-list" id="assessmentCriteria"></ul>
+            <div class="topic-pills">
+              <span id="topicStepCount">0 саты</span>
+              <span id="topicTaskCount">0 тапсырма</span>
+            </div>
+            <p class="assessment-result" id="assessmentResult">Тексерілетін 5 тапсырма әлі орындалған жоқ.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="steps-section topic-step-section">
+        <article class="section-intro narrow">
+          <span class="eyebrow">Сатылай кешенді талдау</span>
+          <h2>Тапсырмалар тақырыпты кезең-кезеңмен ашуға құрылған</h2>
+        </article>
+        <div class="stepwise-grid" id="stepwiseGrid"></div>
+      </section>
+
+      <section class="topic-content-section">
+        <div class="topic-main-grid">
+          <article class="topic-panel topic-panel-wide">
+            <h2>Кітапқа сай тақырыптық тапсырмалар</h2>
+            <p class="section-note">Бұл тапсырмалар оқулық мазмұнына сүйеніп құрастырылды және тақтада да, жеке орындауда да ыңғайлы.</p>
+            <ul class="task-list" id="textbookTaskList"></ul>
+          </article>
+          <article class="topic-panel" id="problemBookCard" hidden>
+            <h2>Есептер жинағынан 5 күрделі есеп</h2>
+            <p class="section-note" id="problemBookIntro"></p>
+            <ul id="problemBookList" class="task-list problem-book-list"></ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="topic-content-section">
+        <div class="topic-main-grid">
+          <article class="topic-panel topic-panel-wide">
+            <h2>Тексерілетін 5 тапсырма</h2>
+            <p class="section-note">Әр тапсырма 2 балл. Барлық 5 тапсырманы орындасаңыз, жалпы ұпай 10 балл болады.</p>
+            <div id="quickCheckList" class="quiz-list"></div>
+            <div class="quiz-actions">
+              <button class="primary-btn quiz-check-btn" id="checkQuizBtn" type="button">Тексеру</button>
+              <button class="secondary-btn quiz-reset-btn" id="resetQuizBtn" type="button">Қайта бастау</button>
+              <div class="quiz-score" id="quizScoreText">Әзірге тексерілген жоқ.</div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer site-footer-simple">
+      <p>Тақырып беті</p>
+      <p class="author-sign">Авторы: Айтмұратқызы Жайна</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="advanced-organic-packs.js"></script>
+  <script src="topic-page.js"></script>
+</body>
+</html>

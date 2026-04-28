@@ -1,4 +1,4 @@
-(() => {
+Ôªø(() => {
   const data = window.chemistryContent || (typeof chemistryContent !== 'undefined' ? chemistryContent : null);
   if (!data) return;
 
@@ -20,7 +20,7 @@
   }
 
   const gradeHref = `${grade.id}.html`;
-  document.title = `${chapter.title} | ${grade.label} | —‡Ú˚Î‡È Ú‡Î‰‡Û`;
+  document.title = `${chapter.title} | ${grade.label} | –°–∞—Ç—ã–ª–∞–π —Ç–∞–ª–¥–∞—É`;
 
   document.getElementById('backToGrade').href = gradeHref;
   document.getElementById('crumbGradeLink').href = gradeHref;
@@ -33,7 +33,7 @@
     <a class="route-card route-row-card" href="${topicHref(grade.id, chapter.id, topic.id)}">
       <span class="route-card-index">${String(index + 1).padStart(2, '0')}</span>
       <strong>${topic.title}</strong>
-      <span class="route-card-action">¿¯Û</span>
+      <span class="route-card-action">–ê—à—É</span>
     </a>
   `).join('');
 })();

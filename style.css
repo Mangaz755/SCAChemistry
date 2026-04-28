@@ -2537,3 +2537,53 @@ body::after {
     justify-self: start;
   }
 }
+
+
+.stage-quiz-item {
+  display: grid;
+  gap: 16px;
+}
+
+.stage-task-block,
+.stage-check-block {
+  border: 1px solid rgba(20, 38, 47, 0.08);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 16px;
+}
+
+.stage-task-label {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--copper);
+}
+
+.stage-task-text {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.stage-support-text {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.stage-card-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 14px;
+}
+
+.stage-check-btn {
+  width: auto;
+}
+
+.stage-check-block .quiz-prompt {
+  margin-top: 0;
+}

@@ -4,7 +4,7 @@
 
   const specialPacks = window.advancedOrganicPacks || {};
   const QUIZ_TOTAL_POINTS = 10;
-  const QUIZ_ITEM_POINTS = 2;
+  const QUIZ_ITEM_POINTS = 1;
 
   const cleanTitle = (title) => String(title || '').replace(/^§\s*\d+\.\s*/u, '').trim();
   const compact = (text) => String(text || '').replace(/\s+/g, ' ').trim();
@@ -41,7 +41,26 @@
 
   const findGrade = (id) => data.grades.find((item) => item.id === id);
   const findChapter = (grade, id) => grade ? grade.chapters.find((item) => item.id === id) : null;
-  const findTopic = (chapter, id) => chapter ? chapter.topics.find((item) => item.id === id) : null;
+  const findTopic = (chapter, id) => {
+    if (!chapter || !id) return null;
+
+    const direct = chapter.topics.find((item) => item.id === id);
+    if (direct) return direct;
+
+    const legacyIndexMatch = String(id).match(/topic-(\d+)$/u);
+    if (legacyIndexMatch) {
+      const index = Number(legacyIndexMatch[1]) - 1;
+      if (index >= 0 && index < chapter.topics.length) return chapter.topics[index];
+    }
+
+    const section = extractSectionNumber(id);
+    if (section) {
+      const bySection = chapter.topics.find((item) => item.id.endsWith('-' + section) || extractSectionNumber(item.title) === section);
+      if (bySection) return bySection;
+    }
+
+    return null;
+  };
 
   const grade = findGrade(gradeId);
   const chapter = findChapter(grade, chapterId);
@@ -320,7 +339,7 @@
   };
 
   const buildAssessment = () => ({
-    intro: `${shortTitle} бойынша тексерілетін 5 саты берілді. Әр дұрыс жауап ${QUIZ_ITEM_POINTS} балл.`,
+    intro: `${shortTitle} бойынша 10 тест берілді. Әр дұрыс жауап ${QUIZ_ITEM_POINTS} балл.`,
     criteria: Array.isArray(template.criteria) && template.criteria.length ? template.criteria : [
       'Негізгі ұғымды дұрыс атауы',
       'Формула не құрылымды нақты көрсетуі',
@@ -329,11 +348,39 @@
     ]
   });
 
+  const buildSupplementalQuiz = () => {
+    const conspect = Array.isArray(template.conspect) && template.conspect.length ? template.conspect : LIBRARY.generic.conspect;
+    const familyLabels = {
+      generic: 'органикалық химияның жалпы тақырыптары',
+      alkane: 'алкандар',
+      alkene: 'алкендер',
+      alkyne: 'алкиндер',
+      arene: 'арендер',
+      alcohol: 'спирттер мен фенолдар',
+      halogen: 'галогендер',
+      'acid-base': 'қышқыл-негіздік тақырыптар'
+    };
+    const familyLabel = familyLabels[family] || familyLabels.generic;
+    const summaryFact = compact(template.summary || topic.summary) || `${shortTitle} тақырыбы органикалық химияға қатысты.`;
+    const fact1 = conspect[0] || summaryFact;
+    const fact2 = conspect[1] || fact1;
+    const fact3 = conspect[3] || summaryFact;
+
+    return [
+      { stage: 'Тест 6', title: 'Дұрыс тұжырым', type: 'choice', prompt: `${shortTitle} туралы дұрыс тұжырымды таңдаңыз.`, options: [fact1, 'Бұл тақырып тек ядролық реакцияларды қарастырады.', 'Бұл тақырыпта органикалық заттар қолданылмайды.'], answer: 0, explanation: fact1 },
+      { stage: 'Тест 7', title: 'Жіктеу', type: 'choice', prompt: `${shortTitle} қай бағытқа көбірек жатады?`, options: [familyLabel, 'металдар өндірісі', 'астрономиялық бақылаулар'], answer: 0, explanation: `Бұл тақырып ${familyLabel} бағытына жатады.` },
+      { stage: 'Тест 8', title: 'Ерекшелік', type: 'choice', prompt: 'Осы тақырыпқа тән ерекшелікті таңдаңыз.', options: [fact2, 'Бұл тақырыпта көміртек қосылыстары мүлде қарастырылмайды.', 'Барлық құбылыс тек физика заңымен түсіндіріледі.'], answer: 0, explanation: fact2 },
+      { stage: 'Тест 9', title: 'Практикалық маңызы', type: 'choice', prompt: 'Тақырыптың маңызы қай жауапта дұрыс берілген?', options: [fact3, 'Практикалық маңызы жоқ.', 'Тек тарих пәніне қатысты.'], answer: 0, explanation: fact3 },
+      { stage: 'Тест 10', title: 'Қорытынды', type: 'choice', prompt: `${shortTitle} тақырыбын меңгеруде не маңызды?`, options: ['Формула, құрылым және қасиетті бірге талдау', 'Тек атауын жаттау', 'Есеп шығармай өту'], answer: 0, explanation: 'Тақырыпты толық түсіну үшін формула, құрылым және қасиетті байланыстыра талдау қажет.' }
+    ];
+  };
+
   const buildQuiz = () => {
     const source = Array.isArray(template.quiz) && template.quiz.length ? template.quiz : LIBRARY.generic.quiz;
-    return source.slice(0, 5).map((item) => ({
+    const fullSet = [...source, ...buildSupplementalQuiz()].slice(0, 10);
+    return fullSet.map((item, index) => ({
       ...item,
-      stage: fill(item.stage || ''),
+      stage: `Тест ${index + 1}`,
       title: fill(item.title || ''),
       prompt: fill(item.prompt),
       explanation: fill(item.explanation),
@@ -348,7 +395,7 @@
     container.innerHTML = quiz.map((item, index) => {
       const top = `
         <div class="quiz-item-top">
-          <h3>${escapeHtml(item.stage || `${index + 1}-тапсырма`)}</h3>
+          <h3>${escapeHtml(item.stage || `Тест ${index + 1}`)}</h3>
           <span class="quiz-point-tag">${QUIZ_ITEM_POINTS} балл</span>
         </div>`;
       const prompt = item.title
@@ -365,6 +412,9 @@
             ${top}
             ${prompt}
             <div class="quiz-options">${options}</div>
+            <div class="stage-card-actions">
+              <button class="secondary-btn stage-check-btn" type="button" data-check-index="${index}">Осы тесті тексеру</button>
+            </div>
             <p class="quiz-feedback" hidden></p>
           </article>`;
       }
@@ -373,37 +423,78 @@
           ${top}
           ${prompt}
           <input class="quiz-input" type="text" data-text-answer="${index}" placeholder="${escapeHtml(item.placeholder)}">
+          <div class="stage-card-actions">
+            <button class="secondary-btn stage-check-btn" type="button" data-check-index="${index}">Осы тесті тексеру</button>
+          </div>
           <p class="quiz-feedback" hidden></p>
         </article>`;
     }).join('');
   };
 
+  const evaluateSingle = (quiz, index) => {
+    const item = quiz[index];
+    if (!item) return 0;
+    const card = document.querySelector(`[data-quiz-index="${index}"]`);
+    if (!card) return 0;
+    const feedback = card.querySelector('.quiz-feedback');
+    let isCorrect = false;
+
+    if (item.type === 'choice') {
+      const checked = card.querySelector(`input[name="quiz-${index}"]:checked`);
+      isCorrect = checked ? Number(checked.value) === item.answer : false;
+    } else {
+      const input = card.querySelector('[data-text-answer]');
+      const value = input ? input.value : '';
+      const normalizedValue = normalizeAnswer(value);
+      const normalizedFormulaValue = normalizeFormulaish(value);
+      const answers = (item.answers || []).flatMap((answer) => [normalizeAnswer(answer), normalizeFormulaish(answer)]);
+      isCorrect = answers.includes(normalizedValue) || answers.includes(normalizedFormulaValue);
+    }
+
+    card.classList.remove('is-correct', 'is-wrong');
+    card.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+    if (feedback) {
+      feedback.hidden = false;
+      feedback.textContent = `${isCorrect ? 'Дұрыс.' : 'Қайта қарап көріңіз.'} ${item.explanation}`;
+    }
+    return isCorrect ? QUIZ_ITEM_POINTS : 0;
+  };
+
+  const updateScoreSummary = (quiz, finalCheck = false) => {
+    const cards = [...document.querySelectorAll('.quiz-item[data-quiz-index]')];
+    const checkedCount = cards.filter((card) => {
+      const feedback = card.querySelector('.quiz-feedback');
+      return feedback && !feedback.hidden;
+    }).length;
+    const score = cards.filter((card) => card.classList.contains('is-correct')).length * QUIZ_ITEM_POINTS;
+    const scoreNode = document.getElementById('quizScoreText');
+    const assessmentResult = document.getElementById('assessmentResult');
+
+    if (scoreNode) {
+      if (checkedCount === 0) {
+        scoreNode.textContent = 'Әзірге тексерілген жоқ.';
+      } else if (finalCheck) {
+        scoreNode.textContent = `Нәтиже: ${score}/${QUIZ_TOTAL_POINTS} балл. ${score === QUIZ_TOTAL_POINTS ? 'Өте жақсы, барлық 5 саты орындалды.' : score >= 8 ? 'Жақсы нәтиже, 1-2 сатыны нақтылау жеткілікті.' : score >= 6 ? 'Негізгі бағыт дұрыс, бірақ қайталау керек.' : 'Конспект пен есептерді қайта қарап шыққан дұрыс.'}`;
+      } else {
+        scoreNode.textContent = `Ағымдағы нәтиже: ${score}/${QUIZ_TOTAL_POINTS} балл. ${checkedCount}/${quiz.length} тест тексерілді.`;
+      }
+    }
+
+    if (assessmentResult) {
+      assessmentResult.textContent = checkedCount === 0
+        ? '10 тест әлі орындалған жоқ.'
+        : `Ағымдағы нәтиже: ${score}/${QUIZ_TOTAL_POINTS} балл. Әр тест 1 балл. Барлық 10 тест тексерілгенде толық баға шығады.`;
+    }
+
+    return score;
+  };
+
   const evaluateQuiz = (quiz) => {
     let score = 0;
     quiz.forEach((item, index) => {
-      const card = document.querySelector(`[data-quiz-index="${index}"]`);
-      if (!card) return;
-      const feedback = card.querySelector('.quiz-feedback');
-      let isCorrect = false;
-      if (item.type === 'choice') {
-        const checked = document.querySelector(`input[name="quiz-${index}"]:checked`);
-        isCorrect = checked ? Number(checked.value) === item.answer : false;
-      } else {
-        const input = card.querySelector('[data-text-answer]');
-        const value = input ? input.value : '';
-        const normalizedValue = normalizeAnswer(value);
-        const normalizedFormulaValue = normalizeFormulaish(value);
-        const answers = (item.answers || []).flatMap((answer) => [normalizeAnswer(answer), normalizeFormulaish(answer)]);
-        isCorrect = answers.includes(normalizedValue) || answers.includes(normalizedFormulaValue);
-      }
-      card.classList.remove('is-correct', 'is-wrong');
-      card.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
-      if (feedback) {
-        feedback.hidden = false;
-        feedback.textContent = `${isCorrect ? 'Дұрыс.' : 'Қайта қарап көріңіз.'} ${item.explanation}`;
-      }
-      if (isCorrect) score += QUIZ_ITEM_POINTS;
+      score += evaluateSingle(quiz, index);
     });
+    updateScoreSummary(quiz, true);
     return score;
   };
 
@@ -421,7 +512,7 @@
     const scoreNode = document.getElementById('quizScoreText');
     const assessmentResult = document.getElementById('assessmentResult');
     if (scoreNode) scoreNode.textContent = 'Әзірге тексерілген жоқ.';
-    if (assessmentResult) assessmentResult.textContent = 'Тексерілетін 5 тапсырма әлі орындалған жоқ.';
+    if (assessmentResult) assessmentResult.textContent = '10 тест әлі орындалған жоқ.';
   };
 
   const conspectBlocks = buildConspect();
@@ -442,11 +533,11 @@
   document.getElementById('pageTopicGradeChip').textContent = `${grade.label} • ${chapter.title}`;
   document.getElementById('pageTopicTitle').textContent = topic.title;
   document.getElementById('pageTopicSummary').textContent = summaryText;
-  document.getElementById('topicMetaText').textContent = `${quiz.length} тексерілетін саты, ${problemBook.items.length} күрделі есеп, жалпы ${QUIZ_TOTAL_POINTS} балл.`;
+  document.getElementById('topicMetaText').textContent = `${stepwise.length} саты, ${problemBook.items.length} күрделі есеп, ${quiz.length} тест, жалпы ${QUIZ_TOTAL_POINTS} балл.`;
   document.getElementById('topicStepCount').textContent = `${stepwise.length} саты`;
-  document.getElementById('topicTaskCount').textContent = `${textbookTasks.length} тапсырма`;
+  document.getElementById('topicTaskCount').textContent = `${quiz.length} тест`;
   document.getElementById('conspectLead').textContent = `${shortTitle} тақырыбы бойынша қысқа конспект төменде берілді.`;
-  document.getElementById('assessmentIntro').textContent = `${assessment.intro} Жалпы ұпай — ${QUIZ_TOTAL_POINTS} балл.`;
+  document.getElementById('assessmentIntro').textContent = `${assessment.intro} Тесті жеке-жеке де, барлығын бірге де тексеруге болады. Жалпы ұпай — ${QUIZ_TOTAL_POINTS} балл.`;
   document.getElementById('assessmentCriteria').innerHTML = assessment.criteria.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
   document.getElementById('conspectGrid').innerHTML = conspectBlocks.map((item) => `
     <article class="conspect-card">
@@ -479,15 +570,21 @@
 
   const checkButton = document.getElementById('checkQuizBtn');
   const resetButton = document.getElementById('resetQuizBtn');
-  const scoreNode = document.getElementById('quizScoreText');
-  const assessmentResult = document.getElementById('assessmentResult');
+  const quizContainer = document.getElementById('quickCheckList');
+
+  if (quizContainer) {
+    quizContainer.addEventListener('click', (event) => {
+      const target = event.target.closest('[data-check-index]');
+      if (!target) return;
+      const index = Number(target.dataset.checkIndex);
+      evaluateSingle(quiz, index);
+      updateScoreSummary(quiz, false);
+    });
+  }
+
   if (checkButton) {
     checkButton.addEventListener('click', () => {
-      const score = evaluateQuiz(quiz);
-      const total = QUIZ_TOTAL_POINTS;
-      const resultText = `Нәтиже: ${score}/${total} балл. ${score === total ? 'Өте жақсы, барлық жауабыңыз дұрыс.' : score >= 8 ? 'Жақсы нәтиже, аз ғана нақтылау керек.' : score >= 6 ? 'Негізгі бағыт дұрыс, бірақ қайталау қажет.' : 'Конспект пен тапсырмаларды қайта қарап шыққан дұрыс.'}`;
-      if (scoreNode) scoreNode.textContent = resultText;
-      if (assessmentResult) assessmentResult.textContent = `Тексеру нәтижесі: ${score}/${total} балл. 8-10 балл — жоғары, 6-7 балл — жақсы, 0-5 балл — қайта қарау керек.`;
+      evaluateQuiz(quiz);
     });
   }
   if (resetButton) resetButton.addEventListener('click', resetQuiz);

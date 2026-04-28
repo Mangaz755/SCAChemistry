@@ -1,4 +1,4 @@
-(() => {
+п»ї(() => {
   const data = window.chemistryContent || (typeof chemistryContent !== 'undefined' ? chemistryContent : null);
   if (!data) return;
 
@@ -18,15 +18,15 @@
   const titleNode = document.getElementById('pageGradeTitle');
   const routeTitleNode = document.getElementById('routeSectionTitle');
 
-  document.title = `${grade.label} | Сатылай талдау`;
+  document.title = `${grade.label} | РЎР°С‚С‹Р»Р°Р№ С‚Р°Р»РґР°Сѓ`;
   if (titleNode) titleNode.textContent = grade.label;
-  if (routeTitleNode) routeTitleNode.textContent = `${grade.label} тараулары`;
+  if (routeTitleNode) routeTitleNode.textContent = `${grade.label} С‚Р°СЂР°СѓР»Р°СЂС‹`;
 
   chapterGrid.innerHTML = grade.chapters.map((chapter, index) => `
     <a class="route-card route-row-card" href="${chapterHref(grade.id, chapter.id)}">
       <span class="route-card-index">${String(index + 1).padStart(2, '0')}</span>
       <strong>${chapter.title}</strong>
-      <span class="route-card-action">Ашу</span>
+      <span class="route-card-action">РђС€Сѓ</span>
     </a>
   `).join('');
 })();
